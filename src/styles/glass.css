@@ -1,0 +1,220 @@
+/* ==========================================================================
+   LIQUID GLASS — the visual language of every floating chrome surface.
+
+   Layered approach:
+     1. Saturation-boosted backdrop blur for depth.
+     2. Hairline border with a soft inside highlight.
+     3. Two stacked drop shadows so the panel feels lifted, not pasted.
+     4. A faint light-source highlight on the top edge.
+
+   Variables map to the active theme so glass adapts to Daylight, Sepia,
+   Ink, Midnight, and OLED without any per-theme overrides below.
+   ========================================================================== */
+
+:root {
+  --glass-tint:           255, 255, 255;
+  --glass-tint-alpha:     0.62;
+  --glass-border:         rgba(255, 255, 255, 0.55);
+  --glass-border-shadow:  rgba(15, 13, 10, 0.10);
+  --glass-inner-shine:    rgba(255, 255, 255, 0.55);
+  --glass-blur:           28px;
+  --glass-saturation:     180%;
+  --glass-shadow-1:       0 1px 0 rgba(255, 255, 255, 0.45) inset;
+  --glass-shadow-2:       0 12px 36px rgba(15, 13, 10, 0.16);
+  --glass-shadow-3:       0 2px 6px rgba(15, 13, 10, 0.08);
+  --glass-edge-light:     linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 22%);
+  --glass-bg:
+    linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0)),
+    rgba(var(--glass-tint), var(--glass-tint-alpha));
+}
+
+[data-theme='sepia'] {
+  --glass-tint:           250, 244, 228;
+  --glass-tint-alpha:     0.60;
+}
+[data-theme='ink'] {
+  --glass-tint:           232, 234, 238;
+  --glass-tint-alpha:     0.58;
+}
+[data-theme='midnight'] {
+  --glass-tint:           28, 28, 32;
+  --glass-tint-alpha:     0.58;
+  --glass-border:         rgba(255, 255, 255, 0.10);
+  --glass-border-shadow:  rgba(0, 0, 0, 0.55);
+  --glass-inner-shine:    rgba(255, 255, 255, 0.08);
+  --glass-shadow-1:       0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --glass-shadow-2:       0 18px 48px rgba(0, 0, 0, 0.55);
+  --glass-shadow-3:       0 2px 6px rgba(0, 0, 0, 0.35);
+  --glass-edge-light:     linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 22%);
+}
+[data-theme='oled'] {
+  --glass-tint:           10, 10, 12;
+  --glass-tint-alpha:     0.62;
+  --glass-border:         rgba(255, 255, 255, 0.08);
+  --glass-border-shadow:  rgba(0, 0, 0, 0.85);
+  --glass-inner-shine:    rgba(255, 255, 255, 0.05);
+  --glass-shadow-1:       0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --glass-shadow-2:       0 22px 56px rgba(0, 0, 0, 0.7);
+  --glass-shadow-3:       0 2px 6px rgba(0, 0, 0, 0.5);
+  --glass-edge-light:     linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 22%);
+}
+
+/* The base glass panel — toolbars, menus, dialogs, drawers all build on this. */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow-1),
+    var(--glass-shadow-2),
+    var(--glass-shadow-3),
+    0 0 0 1px var(--glass-border-shadow);
+  isolation: isolate;
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-edge-light);
+  pointer-events: none;
+}
+
+/* Heavier blur for floating menus and dialogs */
+.glass-strong {
+  background: var(--glass-bg);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 var(--glass-inner-shine) inset,
+    0 26px 64px rgba(15, 13, 10, 0.22),
+    0 4px 14px rgba(15, 13, 10, 0.12);
+}
+
+[data-theme='midnight'] .glass-strong,
+[data-theme='oled'] .glass-strong {
+  box-shadow:
+    0 1px 0 var(--glass-inner-shine) inset,
+    0 30px 72px rgba(0, 0, 0, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Subtle frosted surface used for sidebars / large panels */
+.glass-soft {
+  background: rgba(var(--glass-tint), calc(var(--glass-tint-alpha) - 0.18));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--glass-border);
+}
+
+/* Pill button living on glass */
+.glass-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(var(--glass-tint), calc(var(--glass-tint-alpha) + 0.04));
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+.glass-pill:hover { transform: translateY(-1px); }
+.glass-pill[aria-pressed='true'],
+.glass-pill.active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: color-mix(in oklch, var(--accent) 60%, transparent);
+}
+
+/* Glass-styled input */
+.glass-input {
+  height: 36px;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: rgba(var(--glass-tint), calc(var(--glass-tint-alpha) + 0.06));
+  border: 1px solid var(--glass-border);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.glass-input:focus {
+  outline: none;
+  border-color: color-mix(in oklch, var(--accent) 60%, var(--glass-border));
+  background: rgba(var(--glass-tint), calc(var(--glass-tint-alpha) + 0.10));
+}
+
+/* Floating context menu / popover */
+.glass-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 220px;
+  border-radius: 14px;
+  padding: 6px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 var(--glass-inner-shine) inset,
+    0 24px 64px rgba(15, 13, 10, 0.28),
+    0 4px 14px rgba(15, 13, 10, 0.16);
+  color: var(--foreground);
+}
+.glass-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 0.8625rem;
+  text-align: left;
+  color: inherit;
+  transition: background 100ms ease;
+}
+.glass-menu button:hover { background: rgba(0, 0, 0, 0.05); }
+[data-theme='midnight'] .glass-menu button:hover,
+[data-theme='oled'] .glass-menu button:hover { background: rgba(255, 255, 255, 0.06); }
+.glass-menu hr {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: var(--glass-border);
+}
+
+/* Glass-styled drawer surface */
+.glass-drawer {
+  height: 100%;
+  background: rgba(var(--glass-tint), calc(var(--glass-tint-alpha) + 0.08));
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border-left: 1px solid var(--glass-border);
+  box-shadow: -22px 0 60px rgba(15, 13, 10, 0.18);
+}
+[data-theme='midnight'] .glass-drawer,
+[data-theme='oled'] .glass-drawer {
+  box-shadow: -22px 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Dialog backdrop */
+.glass-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 13, 10, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+[data-theme='midnight'] .glass-scrim,
+[data-theme='oled'] .glass-scrim {
+  background: rgba(0, 0, 0, 0.55);
+}
