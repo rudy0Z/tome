@@ -14,6 +14,7 @@ import { NotebookLmExportDialog } from './NotebookLmExportDialog';
 import { ThemePicker } from './ThemePicker';
 import { BrowserDropZone } from './BrowserDropZone';
 import { PdfThumbnail } from './PdfThumbnail';
+import { OnboardingGuide } from './OnboardingGuide';
 
 import { listBooks, importPdf, renamePdf, getVaultPath, pickVaultFolder, setVaultPath } from '../../lib/vault';
 import { isTauri } from '../../lib/persistence';
@@ -277,14 +278,22 @@ export function LibraryScreen({
             </div>
           ) : filtered.length === 0 ? (
             <div className="library-empty">
-              <BookmarkIcon className="w-5 h-5" />
-              <div className="library-empty-title">{rows.length ? 'Nothing matches this filter' : 'No PDFs in your vault yet'}</div>
-              <p>{rows.length ? 'Change the shelf or filter.' : 'Drop a PDF here, or import it into the vault.'}</p>
-              {!rows.length && !isTauri && <BrowserDropZone onAdded={loadBooks} />}
-              {!rows.length && isTauri && (
-                <button onClick={handleImport} className="btn-accent">
-                  <Plus className="w-4 h-4" /> Import first PDF
-                </button>
+              {rows.length > 0 ? (
+                <>
+                  <BookmarkIcon className="w-5 h-5" />
+                  <div className="library-empty-title">Nothing matches this filter</div>
+                  <p>Change the shelf or clear the search.</p>
+                </>
+              ) : (
+                <>
+                  {!isTauri && <BrowserDropZone onAdded={loadBooks} />}
+                  {isTauri && (
+                    <OnboardingGuide
+                      vaultPath={vaultPath}
+                      onImport={handleImport}
+                    />
+                  )}
+                </>
               )}
             </div>
           ) : (
